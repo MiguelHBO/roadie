@@ -19,8 +19,10 @@ amigos. É um programa só, para Windows.
 ## Para usar
 
 - **Manual com fotos, passo a passo:** [`docs/Manual do Roadie.pdf`](<docs/Manual do Roadie.pdf>).
-- Ainda não há instalador. A versão para usar é a pasta gerada por `build\publish.ps1`: compacte `dist\Roadie` em
-  `.zip` e envie. Quem recebe só extrai e abre o `Roadie.exe`, sem precisar instalar o .NET.
+- **Instalador:** `Roadie-Setup-<versão>.exe`, gerado por `build\installer.ps1`. Ele instala só para o usuário,
+  sem pedir administrador, em `%LOCALAPPDATA%\Programs\Roadie`. Cria atalhos no menu Iniciar e, se a pessoa quiser,
+  na Área de Trabalho, e aparece em "Aplicativos" do Windows para desinstalar. Não precisa instalar o .NET. Para
+  atualizar, basta instalar a versão nova por cima; desinstalar não apaga músicas nem configurações.
 - Precisa de:
   - Windows 10 ou 11, 64 bits;
   - Microsoft Edge WebView2 Runtime para a Loja (já vem no Windows 11);
@@ -36,7 +38,10 @@ dotnet build Roadie.sln
 dotnet test tests\Roadie.Tests
 dotnet run --project src\Roadie.App          # abre o launcher
 .\build\publish.ps1                          # pasta distribuível em dist\Roadie (não exige .NET instalado)
+.\build\installer.ps1                        # instalador em dist\Roadie-Setup-<versão>.exe (precisa do Inno Setup 6)
 ```
+
+A versão do app e do instalador vem de `src\Directory.Build.props`.
 
 Para importar ao abrir: `Roadie.exe <arquivo ou pasta>`. Também funciona arrastando arquivos para a janela ou para o ícone.
 
@@ -51,7 +56,7 @@ Para importar ao abrir: `Roadie.exe <arquivo ou pasta>`. Também funciona arrast
 | `src/Roadie.App` | Interface WPF (tema Fluent escuro/claro) com a Loja em WebView2 |
 | `tests/Roadie.Tests` | Testes de formatos, conversão (inclusive pelo processo separado), pipeline, arquivos compactados, jogo e sync |
 | `third_party/YARG.Core` | Leitura de CON (STFS) e de DTA com o mesmo código do jogo (LGPL-3.0, sem modificações) |
-| `build/` | `publish.ps1`, que gera a pasta para distribuir |
+| `build/` | `publish.ps1` (pasta para distribuir) e `installer.ps1` com `installer/Roadie.iss` (instalador Inno Setup) e `installer/make_icon.py` (desenha o ícone) |
 | `docs/` | Manual do usuário em PDF. As fotos das telas e o gerador ficam em `docs/manual` (`gerar.ps1` refaz o PDF; precisa de Python com Pillow e do Microsoft Edge) |
 
 ### Como uma música chega ao jogo
@@ -97,7 +102,9 @@ Na primeira execução, o assistente adiciona a pasta da biblioteca às configur
   reais do RhythmVerse e com o YARG lendo a biblioteca.
 - CON com áudio criptografado não é convertido nem instalado (o YARG também não o abriria).
 - Pacotes PIRS e `.yargsong` são reconhecidos, mas não suportados.
-- Sem instalador nem atualização automática.
+- Sem atualização automática: para atualizar, instale a versão nova por cima.
+- O instalador e o programa não têm assinatura digital, então o Windows mostra o aviso "O Windows protegeu o
+  computador" na primeira vez (o manual explica o que fazer).
 - Downloads da Loja e transferências da Sala só podem ser cancelados; ainda não dá para pausar e retomar.
 
 ## Licenças
