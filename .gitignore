@@ -7,8 +7,8 @@
 **/[Bb]in/**
 **/[Oo]bj/**
 
-# Pasta para distribuir, gerada por build\publish.ps1
-dist/
+# Pasta para distribuir, gerada por build\publish.ps1.
+# dist/ é versionado de propósito: o build publicado e o instalador sobem junto no repositório.
 artifacts/
 .artifacts/
 
