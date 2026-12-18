@@ -1,0 +1,195 @@
+<UserControl x:Class="Roadie.App.Views.SettingsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="clr-namespace:Roadie.App.ViewModels"
+             mc:Ignorable="d" d:DataContext="{d:DesignInstance Type=vm:SettingsViewModel}"
+             x:Name="Root">
+    <UserControl.Resources>
+        <Style x:Key="Label" TargetType="TextBlock">
+            <Setter Property="Margin" Value="0,12,0,4" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+        </Style>
+        <Style x:Key="Hint" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="{DynamicResource TextFillColorTertiaryBrush}" />
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+            <Setter Property="Margin" Value="0,4,0,0" />
+        </Style>
+    </UserControl.Resources>
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="32,28,32,24" MaxWidth="900" HorizontalAlignment="Left">
+            <TextBlock Text="Configurações" Style="{StaticResource PageTitle}" />
+            <TextBlock Text="As alterações são salvas na hora." Style="{StaticResource PageSubtitle}" />
+
+            <!-- Geral -->
+            <Border Style="{StaticResource Card}" Margin="0,0,0,16">
+                <StackPanel>
+                    <TextBlock Text="Geral" Style="{StaticResource SectionTitle}" />
+                    <TextBlock Text="Tema" Style="{StaticResource Label}" />
+                    <ComboBox ItemsSource="{Binding Themes}" DisplayMemberPath="Label" SelectedValuePath="Value"
+                              SelectedValue="{Binding Theme}" Width="260" HorizontalAlignment="Left" />
+                    <CheckBox Content="Minimizar o Roadie ao abrir o jogo" IsChecked="{Binding MinimizeOnPlay}" Margin="0,12,0,0" />
+                </StackPanel>
+            </Border>
+
+            <!-- Jogo -->
+            <Border Style="{StaticResource Card}" Margin="0,0,0,16">
+                <StackPanel>
+                    <TextBlock Text="Jogo (YARG)" Style="{StaticResource SectionTitle}" />
+                    <TextBlock Text="Executável" Style="{StaticResource Label}" />
+                    <DockPanel>
+                        <Button DockPanel.Dock="Right" Content="Detectar" Command="{Binding DetectYargCommand}" Margin="8,0,0,0" />
+                        <Button DockPanel.Dock="Right" Content="Procurar…" Command="{Binding BrowseYargCommand}" Margin="8,0,0,0" />
+                        <TextBox Text="{Binding YargExePath, UpdateSourceTrigger=LostFocus}" />
+                    </DockPanel>
+                    <TextBlock Text="{Binding YargExeStatus}" Style="{StaticResource Hint}" />
+                    <TextBlock Text="Argumentos extras" Style="{StaticResource Label}" />
+                    <TextBox Text="{Binding YargArguments, UpdateSourceTrigger=LostFocus}" />
+                    <TextBlock Text="Exemplos: -offline, -lang pt-BR" Style="{StaticResource Hint}" />
+                    <TextBlock Text="Canal" Style="{StaticResource Label}" />
+                    <ComboBox ItemsSource="{Binding Channels}" SelectedItem="{Binding YargChannel}" Width="160" HorizontalAlignment="Left" />
+                    <TextBlock Text="Pasta de dados do YARG" Style="{StaticResource Label}" />
+                    <DockPanel>
+                        <Button DockPanel.Dock="Right" Content="Abrir" Command="{Binding OpenYargDataCommand}" Margin="8,0,0,0" />
+                        <TextBlock Text="{Binding YargDataFolder}" TextWrapping="Wrap" VerticalAlignment="Center" />
+                    </DockPanel>
+                    <TextBlock Text="Pastas de músicas que o YARG lê" Style="{StaticResource Label}" />
+                    <TextBlock Text="{Binding YargSongFolders}" TextWrapping="Wrap" Style="{StaticResource Secondary}" />
+                    <Button Content="Adicionar a biblioteca ao YARG" Command="{Binding AddLibraryToYargCommand}" HorizontalAlignment="Left" Margin="0,8,0,0" />
+                    <TextBlock Style="{StaticResource Hint}"
+                               Text="Feche o YARG antes: o Roadie grava uma cópia de segurança do settings.json e só acrescenta a pasta." />
+                </StackPanel>
+            </Border>
+
+            <!-- Loja -->
+            <Border Style="{StaticResource Card}" Margin="0,0,0,16">
+                <StackPanel>
+                    <TextBlock Text="Loja" Style="{StaticResource SectionTitle}" />
+                    <TextBlock Text="Página inicial" Style="{StaticResource Label}" />
+                    <ComboBox ItemsSource="{Binding StorePages}" DisplayMemberPath="Label" SelectedValuePath="Value"
+                              SelectedValue="{Binding StoreHomeUrl}" Width="360" HorizontalAlignment="Left" />
+                    <Button Content="Limpar dados de navegação (cookies e login)" Command="{Binding ClearBrowsingDataCommand}"
+                            HorizontalAlignment="Left" Margin="0,12,0,0" />
+                    <CheckBox Content="Monitorar uma pasta e oferecer a importação de músicas novas" IsChecked="{Binding WatchFolderEnabled}" Margin="0,16,0,0" />
+                    <DockPanel Margin="0,6,0,0" Visibility="{Binding WatchFolderEnabled, Converter={StaticResource Vis}}">
+                        <Button DockPanel.Dock="Right" Content="Trocar…" Command="{Binding BrowseWatchFolderCommand}" Margin="8,0,0,0" />
+                        <TextBlock Text="{Binding WatchFolder}" VerticalAlignment="Center" TextWrapping="Wrap" />
+                    </DockPanel>
+                    <TextBlock Style="{StaticResource Hint}"
+                               Text="Para arquivos baixados fora do Roadie (por exemplo, na pasta Downloads). Sempre pede confirmação antes de importar." />
+                </StackPanel>
+            </Border>
+
+            <!-- Conversão -->
+            <Border Style="{StaticResource Card}" Margin="0,0,0,16">
+                <StackPanel>
+                    <TextBlock Text="Conversão de CON" Style="{StaticResource SectionTitle}" />
+                    <TextBlock Text="Ao baixar um CON (Rock Band de Xbox 360)" Style="{StaticResource Label}" />
+                    <ComboBox ItemsSource="{Binding InstallModes}" DisplayMemberPath="Label" SelectedValuePath="Value"
+                              SelectedValue="{Binding InstallMode}" Width="420" HorizontalAlignment="Left" />
+                    <TextBlock Text="Áudio" Style="{StaticResource Label}" />
+                    <ComboBox ItemsSource="{Binding AudioModes}" DisplayMemberPath="Label" SelectedValuePath="Value"
+                              SelectedValue="{Binding AudioMode}" Width="420" HorizontalAlignment="Left" />
+                    <TextBlock Text="Qualidade do áudio" Style="{StaticResource Label}" />
+                    <StackPanel Orientation="Horizontal">
+                        <Slider Minimum="1" Maximum="10" TickFrequency="1" IsSnapToTickEnabled="True" Width="260"
+                                Value="{Binding AudioQuality}" VerticalAlignment="Center" />
+                        <TextBlock Text="{Binding AudioQualityLabel}" Margin="12,0,0,0" VerticalAlignment="Center" />
+                    </StackPanel>
+                    <CheckBox Content="Gravar o limite de HOPO (hopo_frequency) no song.ini" IsChecked="{Binding WriteHopoThreshold}" Margin="0,12,0,0" />
+                    <CheckBox Content="Usar o subgênero no lugar do gênero" IsChecked="{Binding UseSubgenre}" Margin="0,6,0,0" />
+                    <TextBlock Text="Conversões ao mesmo tempo" Style="{StaticResource Label}" />
+                    <ComboBox ItemsSource="{Binding ParallelOptions}" SelectedItem="{Binding MaxParallelConversions}" Width="100" HorizontalAlignment="Left" />
+                    <TextBlock Text="Vale a partir da próxima abertura do Roadie." Style="{StaticResource Hint}" />
+                    <TextBlock Text="Arquivos originais (o CON/zip baixado)" Style="{StaticResource Label}" />
+                    <ComboBox ItemsSource="{Binding OriginalsPolicies}" DisplayMemberPath="Label" SelectedValuePath="Value"
+                              SelectedValue="{Binding OriginalsPolicy}" Width="260" HorizontalAlignment="Left" />
+                    <DockPanel Margin="0,6,0,0">
+                        <Button DockPanel.Dock="Right" Content="Trocar…" Command="{Binding BrowseOriginalsCommand}" Margin="8,0,0,0" />
+                        <TextBlock Text="{Binding OriginalsFolder}" VerticalAlignment="Center" TextWrapping="Wrap" Style="{StaticResource Secondary}" />
+                    </DockPanel>
+                    <TextBlock Text="{Binding EngineInfo}" Style="{StaticResource Hint}" Margin="0,12,0,0" />
+                </StackPanel>
+            </Border>
+
+            <!-- Biblioteca -->
+            <Border Style="{StaticResource Card}" Margin="0,0,0,16">
+                <StackPanel>
+                    <TextBlock Text="Biblioteca" Style="{StaticResource SectionTitle}" />
+                    <TextBlock Text="Pasta da biblioteca (onde o Roadie instala)" Style="{StaticResource Label}" />
+                    <DockPanel>
+                        <Button DockPanel.Dock="Right" Content="Mudar…" Command="{Binding ChangeLibraryRootCommand}" Margin="8,0,0,0" />
+                        <Button DockPanel.Dock="Right" Content="Abrir" Command="{Binding OpenLibraryRootCommand}" Margin="8,0,0,0" />
+                        <TextBlock Text="{Binding LibraryRoot}" VerticalAlignment="Center" TextWrapping="Wrap" />
+                    </DockPanel>
+                    <TextBlock Style="{StaticResource Hint}"
+                               Text="Subpastas: RhythmVerse (convertidas), RhythmVerse (CON), Amigos e Importadas." />
+                    <TextBlock Text="Pastas externas (músicas que você já tinha; o Roadie só lê)" Style="{StaticResource Label}" />
+                    <ItemsControl ItemsSource="{Binding ExternalRoots}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <DockPanel Margin="0,2">
+                                    <Button DockPanel.Dock="Right" Content="Remover" Margin="8,0,0,0"
+                                            Command="{Binding DataContext.RemoveExternalRootCommand, ElementName=Root}" CommandParameter="{Binding}" />
+                                    <TextBlock Text="{Binding}" VerticalAlignment="Center" TextWrapping="Wrap" />
+                                </DockPanel>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                        <Button Content="Adicionar pasta externa…" Command="{Binding AddExternalRootCommand}" Margin="0,0,8,0" />
+                        <Button Content="Revalidar hashes" Command="{Binding RevalidateHashesCommand}" />
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+
+            <!-- Sala e rede -->
+            <Border Style="{StaticResource Card}" Margin="0,0,0,16">
+                <StackPanel>
+                    <TextBlock Text="Sala e rede" Style="{StaticResource SectionTitle}" />
+                    <TextBlock Text="Apelido" Style="{StaticResource Label}" />
+                    <TextBox Text="{Binding Nickname, UpdateSourceTrigger=LostFocus}" Width="260" HorizontalAlignment="Left" />
+                    <TextBlock Text="Rede usada pela sala" Style="{StaticResource Label}" />
+                    <DockPanel>
+                        <Button DockPanel.Dock="Right" Content="Atualizar lista" Command="{Binding RefreshNetworksCommand}" Margin="8,0,0,0" />
+                        <ComboBox ItemsSource="{Binding Networks}" DisplayMemberPath="Label" SelectedValuePath="Value"
+                                  SelectedValue="{Binding SyncBindAddress}" />
+                    </DockPanel>
+                    <TextBlock Style="{StaticResource Hint}"
+                               Text="O Roadie só aceita conexões na rede escolhida (de preferência a VPN: Radmin, Tailscale, ZeroTier, Hamachi), nunca em todas as redes." />
+                    <TextBlock Text="Porta" Style="{StaticResource Label}" />
+                    <StackPanel Orientation="Horizontal">
+                        <TextBox Text="{Binding SyncPort, UpdateSourceTrigger=LostFocus}" Width="100" />
+                        <Button Content="Aplicar (reiniciar a conexão da sala)" Command="{Binding RestartServerCommand}" Margin="8,0,0,0" />
+                    </StackPanel>
+                    <CheckBox Content="Anunciar o link do RhythmVerse das músicas compartilhadas" IsChecked="{Binding AnnounceOriginUrl}" Margin="0,14,0,0" />
+                    <TextBlock Style="{StaticResource Hint}" Text="Assim o amigo pode baixar direto da fonte original, com os créditos do autor." />
+                    <CheckBox Content="Incluir as pastas externas no Sync" IsChecked="{Binding IncludeExternalRootsInSync}" Margin="0,10,0,0" />
+                    <CheckBox Content="Não perguntar sobre músicas exclusivas ao entrar na sala" IsChecked="{Binding DontAskAboutExclusives}" Margin="0,6,0,0" />
+                </StackPanel>
+            </Border>
+
+            <!-- Avançado -->
+            <Border Style="{StaticResource Card}">
+                <StackPanel>
+                    <TextBlock Text="Avançado" Style="{StaticResource SectionTitle}" />
+                    <TextBlock Style="{StaticResource Secondary}">
+                        <Run Text="Dados do Roadie:" /> <Run Text="{Binding DataFolder, Mode=OneWay}" />
+                    </TextBlock>
+                    <TextBlock Style="{StaticResource Secondary}">
+                        <Run Text="Versão" /> <Run Text="{Binding Version, Mode=OneWay}" />
+                    </TextBlock>
+                    <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
+                        <Button Content="Abrir pasta de dados" Command="{Binding OpenDataFolderCommand}" Margin="0,0,8,0" />
+                        <Button Content="Abrir logs" Command="{Binding OpenLogsCommand}" />
+                    </StackPanel>
+                    <TextBlock Style="{StaticResource Hint}" Margin="0,14,0,0"
+                               Text="O Roadie não é afiliado ao YARG/YARC nem ao RhythmVerse. Respeite os criadores das músicas: os créditos de cada chart são mantidos." />
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

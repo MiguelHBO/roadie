@@ -1,0 +1,48 @@
+# Roadie: o que NÃO vai para o Git
+
+# Compilação do .NET.
+# As linhas com ** valem também dentro de third_party/YARG.Core, cujo próprio .gitignore libera bin/ e obj/.
+[Bb]in/
+[Oo]bj/
+**/[Bb]in/**
+**/[Oo]bj/**
+
+# Pasta para distribuir, gerada por build\publish.ps1
+dist/
+artifacts/
+.artifacts/
+
+# Resultados de testes
+TestResults/
+*.trx
+*.coverage
+coverage*.xml
+
+# Visual Studio, Rider e VS Code
+.vs/
+.idea/
+.vscode/
+*.user
+*.suo
+*.userprefs
+*.DotSettings.user
+
+# Dados locais do Roadie (por exemplo, uma pasta usada com ROADIE_DATA_DIR), bancos e logs
+*.db
+*.db-shm
+*.db-wal
+*.log
+logs/
+
+# Python (gerador do manual)
+__pycache__/
+*.pyc
+
+# Arquivos do sistema
+Thumbs.db
+Desktop.ini
+.DS_Store
+
+# Segredos e certificados
+.env
+*.pfx

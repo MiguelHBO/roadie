@@ -1,0 +1,13 @@
+# Finais de linha: o Git guarda tudo em LF e entrega no padrão de cada sistema (CRLF no Windows).
+* text=auto
+
+# Arquivos do Visual Studio e scripts do Windows ficam sempre em CRLF.
+*.sln text eol=crlf
+*.ps1 text eol=crlf
+
+# O código de terceiros fica exatamente como veio do projeto original.
+third_party/** -text
+
+# Binários
+*.png binary
+*.pdf binary

@@ -1,0 +1,42 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <AssemblyName>Roadie</AssemblyName>
+    <RootNamespace>Roadie.App</RootNamespace>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <!-- WPF0001: ThemeMode (tema Fluent claro/escuro) ainda é marcado como experimental. -->
+    <NoWarn>$(NoWarn);WPF0001</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Roadie.Core\Roadie.Core.csproj" />
+    <ProjectReference Include="..\Roadie.Sync\Roadie.Sync.csproj" />
+    <!-- O conversor roda em processo separado; só garante que ele seja compilado antes. -->
+    <ProjectReference Include="..\Roadie.ConverterHost\Roadie.ConverterHost.csproj" ReferenceOutputAssembly="false" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4402.50" />
+  </ItemGroup>
+
+  <!-- Copia o processo conversor (e as dependências dele) para a subpasta "converter" da saída. -->
+  <Target Name="CopyConverterHost" AfterTargets="Build">
+    <MSBuild Projects="..\Roadie.ConverterHost\Roadie.ConverterHost.csproj" Targets="GetTargetPath" Properties="Configuration=$(Configuration)">
+      <Output TaskParameter="TargetOutputs" ItemName="_ConverterHostTarget" />
+    </MSBuild>
+    <PropertyGroup>
+      <_ConverterHostDir>@(_ConverterHostTarget->'%(RootDir)%(Directory)')</_ConverterHostDir>
+    </PropertyGroup>
+    <ItemGroup>
+      <_ConverterHostFiles Include="$(_ConverterHostDir)**\*" />
+    </ItemGroup>
+    <Copy SourceFiles="@(_ConverterHostFiles)"
+          DestinationFiles="@(_ConverterHostFiles->'$(OutDir)converter\%(RecursiveDir)%(Filename)%(Extension)')"
+          SkipUnchangedFiles="true" />
+  </Target>
+
+</Project>

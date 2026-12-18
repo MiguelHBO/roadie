@@ -1,0 +1,102 @@
+<Window x:Class="Roadie.App.Views.FirstRunWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:vm="clr-namespace:Roadie.App.ViewModels"
+        mc:Ignorable="d" d:DataContext="{d:DesignInstance Type=vm:FirstRunViewModel}"
+        Title="Bem-vindo ao Roadie" Width="760" Height="600" ResizeMode="CanMinimize"
+        WindowStartupLocation="CenterScreen"
+        Background="{DynamicResource ApplicationBackgroundBrush}"
+        Foreground="{DynamicResource TextFillColorPrimaryBrush}">
+    <DockPanel Margin="32,26,32,22">
+        <StackPanel DockPanel.Dock="Top" Margin="0,0,0,18">
+            <StackPanel Orientation="Horizontal" Margin="0,0,0,14">
+                <TextBlock Text="&#xE8D6;" Style="{StaticResource Glyph}" FontSize="22" Margin="0,0,10,0"
+                           Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}" />
+                <TextBlock Text="ROADIE" FontSize="20" FontWeight="Bold" VerticalAlignment="Center" />
+            </StackPanel>
+            <TextBlock Text="{Binding StepNumber}" Style="{StaticResource Tertiary}" />
+            <TextBlock Text="{Binding StepTitle}" Style="{StaticResource PageTitle}" />
+        </StackPanel>
+
+        <DockPanel DockPanel.Dock="Bottom" Margin="0,16,0,0">
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                <Button Content="Voltar" Command="{Binding BackCommand}" Margin="0,0,8,0" Padding="18,7"
+                        Visibility="{Binding CanGoBack, Converter={StaticResource Vis}}" />
+                <Button Content="Avançar" Command="{Binding NextCommand}" Padding="18,7" Style="{DynamicResource AccentButtonStyle}"
+                        Visibility="{Binding IsLastStep, Converter={StaticResource Vis}, ConverterParameter=invert}" />
+                <Button Content="Concluir" Command="{Binding FinishCommand}" Padding="18,7" Style="{DynamicResource AccentButtonStyle}"
+                        Visibility="{Binding IsLastStep, Converter={StaticResource Vis}}" />
+            </StackPanel>
+            <TextBlock Text="{Binding Error}" Style="{StaticResource ErrorText}" VerticalAlignment="Center" Margin="0,0,16,0" />
+        </DockPanel>
+
+        <Grid>
+            <!-- 1. YARG -->
+            <StackPanel Visibility="{Binding Step, Converter={StaticResource EqVis}, ConverterParameter=0}">
+                <TextBlock Style="{StaticResource Secondary}" Margin="0,0,0,14"
+                           Text="O Roadie abre o jogo pelo botão Jogar e lê as configurações dele para saber onde ficam as músicas. Instale e atualize o YARG pelo YARC Launcher oficial." />
+                <TextBlock Text="YARG.exe" FontWeight="SemiBold" Margin="0,0,0,4" />
+                <DockPanel>
+                    <Button DockPanel.Dock="Right" Content="Procurar…" Command="{Binding BrowseYargCommand}" Margin="8,0,0,0" />
+                    <ComboBox ItemsSource="{Binding YargCandidates}" Text="{Binding YargExe, UpdateSourceTrigger=PropertyChanged}" IsEditable="True" />
+                </DockPanel>
+                <StackPanel Orientation="Horizontal" Margin="0,8,0,0" Visibility="{Binding IsSearchingYarg, Converter={StaticResource Vis}}">
+                    <ProgressBar IsIndeterminate="True" Width="80" Height="3" Margin="0,0,8,0" />
+                    <TextBlock Text="Procurando instalações do YARG…" Style="{StaticResource Tertiary}" />
+                </StackPanel>
+                <TextBlock Text="{Binding YargStatus}" Style="{StaticResource Secondary}" Margin="0,8,0,0" />
+            </StackPanel>
+
+            <!-- 2. Biblioteca -->
+            <StackPanel Visibility="{Binding Step, Converter={StaticResource EqVis}, ConverterParameter=1}">
+                <TextBlock Style="{StaticResource Secondary}" Margin="0,0,0,14"
+                           Text="Tudo o que o Roadie instala fica nesta pasta, separado em subpastas: RhythmVerse, RhythmVerse (CON), Amigos e Importadas. Escolha um disco com espaço; músicas convertidas ocupam em média 15–40 MB cada." />
+                <TextBlock Text="Pasta da biblioteca" FontWeight="SemiBold" Margin="0,0,0,4" />
+                <DockPanel>
+                    <Button DockPanel.Dock="Right" Content="Escolher…" Command="{Binding BrowseLibraryCommand}" Margin="8,0,0,0" />
+                    <TextBox Text="{Binding LibraryRoot, UpdateSourceTrigger=PropertyChanged}" />
+                </DockPanel>
+                <TextBlock Text="{Binding LibraryInfo}" Style="{StaticResource Secondary}" Margin="0,8,0,0" />
+                <Border Style="{StaticResource Banner}" Margin="0,12,0,0" Visibility="{Binding LibraryWarning, Converter={StaticResource Vis}}">
+                    <TextBlock Text="{Binding LibraryWarning}" TextWrapping="Wrap" />
+                </Border>
+            </StackPanel>
+
+            <!-- 3. YARG lê a biblioteca -->
+            <StackPanel Visibility="{Binding Step, Converter={StaticResource EqVis}, ConverterParameter=2}">
+                <TextBlock Style="{StaticResource Secondary}" Margin="0,0,0,14"
+                           Text="Para as músicas aparecerem no jogo, o YARG precisa ler a pasta da biblioteca. O Roadie pode acrescentá-la às configurações do YARG para você." />
+                <CheckBox Content="Adicionar a pasta da biblioteca ao YARG automaticamente" IsChecked="{Binding AddToYarg}"
+                          IsEnabled="{Binding CanAddToYarg}" Margin="0,0,0,12" />
+                <TextBlock Text="{Binding YargDataInfo}" Style="{StaticResource Secondary}" />
+            </StackPanel>
+
+            <!-- 4. Conversão -->
+            <StackPanel Visibility="{Binding Step, Converter={StaticResource EqVis}, ConverterParameter=3}">
+                <TextBlock Style="{StaticResource Secondary}" Margin="0,0,0,14"
+                           Text="Muitas músicas do RhythmVerse vêm no formato de Xbox 360 (CON). O Roadie converte para o formato de PC automaticamente, como o C3 CON Tools faria, e coloca o resultado na pasta certa." />
+                <ItemsControl ItemsSource="{Binding InstallModes}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <RadioButton GroupName="Mode" Margin="0,0,0,10" Content="{Binding Label}"
+                                         Tag="{Binding Value}" Checked="OnModeChecked" Loaded="OnModeLoaded" />
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <TextBlock Style="{StaticResource Tertiary}" Margin="0,8,0,0" Text="Você pode mudar isso depois em Configurações → Conversão." />
+            </StackPanel>
+
+            <!-- 5. Sala -->
+            <StackPanel Visibility="{Binding Step, Converter={StaticResource EqVis}, ConverterParameter=4}">
+                <TextBlock Style="{StaticResource Secondary}" Margin="0,0,0,14"
+                           Text="Na Sala, você e seus amigos comparam as bibliotecas e trocam músicas direto, por uma VPN como a Radmin VPN. Nada é compartilhado sem a sua permissão. Isso é opcional e pode ser configurado depois." />
+                <TextBlock Text="Seu apelido na sala" FontWeight="SemiBold" Margin="0,0,0,4" />
+                <TextBox Text="{Binding Nickname, UpdateSourceTrigger=PropertyChanged}" Width="280" HorizontalAlignment="Left" />
+                <TextBlock Style="{StaticResource Tertiary}" Margin="0,24,0,0" TextWrapping="Wrap"
+                           Text="O Roadie não é afiliado ao YARG/YARC nem ao RhythmVerse. Os créditos de cada chart são mantidos; apoie os criadores." />
+            </StackPanel>
+        </Grid>
+    </DockPanel>
+</Window>

@@ -1,0 +1,214 @@
+<UserControl x:Class="Roadie.App.Views.LibraryView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="clr-namespace:Roadie.App.ViewModels"
+             mc:Ignorable="d" d:DataContext="{d:DesignInstance Type=vm:LibraryViewModel}">
+    <UserControl.Resources>
+        <Style x:Key="CellText" TargetType="TextBlock">
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+            <Setter Property="Margin" Value="4,0" />
+        </Style>
+        <Style x:Key="StatusText" TargetType="TextBlock">
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="Foreground" Value="{DynamicResource SystemFillColorSuccessBrush}" />
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding StatusKind}" Value="warn">
+                    <Setter Property="Foreground" Value="{DynamicResource SystemFillColorCautionBrush}" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding StatusKind}" Value="error">
+                    <Setter Property="Foreground" Value="{DynamicResource SystemFillColorCriticalBrush}" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+    </UserControl.Resources>
+
+    <DockPanel Margin="32,28,32,8">
+        <StackPanel DockPanel.Dock="Top">
+            <DockPanel>
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Top">
+                    <Button Command="{Binding ImportCommand}" Margin="0,0,8,0">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Style="{StaticResource Glyph}" Text="&#xE8E5;" FontSize="14" Margin="0,0,8,0" />
+                            <TextBlock Text="Importar…" />
+                        </StackPanel>
+                    </Button>
+                    <Button Command="{Binding ReadBadSongsCommand}" Margin="0,0,8,0" Content="Ler rejeitadas do YARG"
+                            ToolTip="Lê o badsongs.txt do YARG e marca as músicas que o jogo não conseguiu abrir" />
+                    <Button Command="{Binding RescanCommand}">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Style="{StaticResource Glyph}" Text="&#xE72C;" FontSize="14" Margin="0,0,8,0" />
+                            <TextBlock Text="Verificar biblioteca" />
+                        </StackPanel>
+                    </Button>
+                </StackPanel>
+                <StackPanel>
+                    <TextBlock Text="Biblioteca" Style="{StaticResource PageTitle}" />
+                    <TextBlock Text="{Binding Summary}" Style="{StaticResource PageSubtitle}" />
+                </StackPanel>
+            </DockPanel>
+
+            <Border Style="{StaticResource Banner}" Background="{DynamicResource SystemFillColorAttentionBackgroundBrush}"
+                    Visibility="{Binding IsBusy, Converter={StaticResource Vis}}">
+                <DockPanel>
+                    <ProgressBar DockPanel.Dock="Left" IsIndeterminate="True" Width="80" Height="4" Margin="0,0,12,0" />
+                    <TextBlock Text="{Binding BusyText}" TextTrimming="CharacterEllipsis" />
+                </DockPanel>
+            </Border>
+
+            <Grid Margin="0,0,0,12">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition MinWidth="240" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <Grid>
+                    <TextBox Text="{Binding Search, UpdateSourceTrigger=PropertyChanged}" Padding="34,6,8,6"
+                             ToolTip="Busca por música, artista, álbum ou charter" />
+                    <TextBlock Style="{StaticResource Glyph}" Text="&#xE721;" FontSize="14" Margin="12,0,0,0" IsHitTestVisible="False"
+                               Foreground="{DynamicResource TextFillColorTertiaryBrush}" HorizontalAlignment="Left" />
+                </Grid>
+                <ComboBox Grid.Column="1" Width="150" Margin="8,0,0,0" ItemsSource="{Binding OriginFilters}" SelectedItem="{Binding OriginFilter}"
+                          ToolTip="Origem" />
+                <ComboBox Grid.Column="2" Width="120" Margin="8,0,0,0" ItemsSource="{Binding FormatFilters}" SelectedItem="{Binding FormatFilter}"
+                          ToolTip="Formato" />
+                <ComboBox Grid.Column="3" Width="200" Margin="8,0,0,0" ItemsSource="{Binding StatusFilters}" SelectedItem="{Binding StatusFilter}"
+                          ToolTip="Estado" />
+            </Grid>
+        </StackPanel>
+
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+
+            <DataGrid ItemsSource="{Binding View}" SelectedItem="{Binding Selected}" AutoGenerateColumns="False" IsReadOnly="True"
+                      SelectionMode="Single" HeadersVisibility="Column" GridLinesVisibility="None" CanUserResizeRows="False"
+                      EnableRowVirtualization="True" EnableColumnVirtualization="True"
+                      VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.VirtualizationMode="Recycling"
+                      RowHeight="48" BorderThickness="0">
+                <DataGrid.Columns>
+                    <DataGridTemplateColumn Width="56" CanUserSort="False">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate DataType="{x:Type vm:SongItem}">
+                                <Grid Width="40" Height="40">
+                                    <Border Background="{DynamicResource SubtleFillColorSecondaryBrush}" CornerRadius="4">
+                                        <TextBlock Text="&#xE8D6;" Style="{StaticResource Glyph}" FontSize="14" HorizontalAlignment="Center"
+                                                   Foreground="{DynamicResource TextFillColorTertiaryBrush}" />
+                                    </Border>
+                                    <Image Source="{Binding CoverPath, Converter={StaticResource Cover}, ConverterParameter=80}" Stretch="UniformToFill" />
+                                </Grid>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+                    <DataGridTextColumn Header="Música" Binding="{Binding Title, Mode=OneWay}" Width="2*" SortMemberPath="Title" ElementStyle="{StaticResource CellText}" />
+                    <DataGridTextColumn Header="Artista" Binding="{Binding Artist, Mode=OneWay}" Width="1.5*" SortMemberPath="Artist" ElementStyle="{StaticResource CellText}" />
+                    <DataGridTextColumn Header="Charter" Binding="{Binding Charter, Mode=OneWay}" Width="*" SortMemberPath="Charter" ElementStyle="{StaticResource CellText}" />
+                    <DataGridTextColumn Header="Formato" Binding="{Binding Format, Mode=OneWay}" Width="80" SortMemberPath="Format" ElementStyle="{StaticResource CellText}" />
+                    <DataGridTextColumn Header="Origem" Binding="{Binding Origin, Mode=OneWay}" Width="130" SortMemberPath="Origin" ElementStyle="{StaticResource CellText}" />
+                    <DataGridTemplateColumn Header="Estado" Width="160" SortMemberPath="StatusLabel">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate DataType="{x:Type vm:SongItem}">
+                                <TextBlock Text="{Binding StatusLabel}" Style="{StaticResource StatusText}" ToolTip="{Binding Problem}" />
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+                </DataGrid.Columns>
+                <DataGrid.ContextMenu>
+                    <ContextMenu>
+                        <MenuItem Header="Abrir pasta" Command="{Binding OpenFolderCommand}" />
+                        <MenuItem Header="Abrir página de origem" Command="{Binding OpenOriginCommand}" />
+                        <MenuItem Header="Compartilhar / parar de compartilhar com a sala" Command="{Binding ToggleShareCommand}" />
+                        <Separator />
+                        <MenuItem Header="Remover (Lixeira)" Command="{Binding RemoveCommand}" />
+                    </ContextMenu>
+                </DataGrid.ContextMenu>
+            </DataGrid>
+
+            <!-- Detalhes da música selecionada -->
+            <Border Grid.Column="1" Style="{StaticResource Card}" Width="320" Margin="16,0,0,8"
+                    Visibility="{Binding HasSelection, Converter={StaticResource Vis}}">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel>
+                        <Grid Width="200" Height="200" HorizontalAlignment="Left">
+                            <Border Background="{DynamicResource SubtleFillColorSecondaryBrush}" CornerRadius="6">
+                                <TextBlock Text="&#xE8D6;" Style="{StaticResource Glyph}" FontSize="40" HorizontalAlignment="Center"
+                                           Foreground="{DynamicResource TextFillColorTertiaryBrush}" />
+                            </Border>
+                            <Image Source="{Binding Selected.CoverPath, Converter={StaticResource Cover}, ConverterParameter=400}" Stretch="UniformToFill" />
+                        </Grid>
+                        <TextBlock Text="{Binding Selected.Title}" FontSize="18" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,12,0,0" />
+                        <TextBlock Text="{Binding Selected.Artist}" Style="{StaticResource Secondary}" />
+                        <TextBlock Text="{Binding StatusLabel}" Margin="0,8,0,0" DataContext="{Binding Selected}" Style="{StaticResource StatusText}" />
+                        <TextBlock Text="{Binding Selected.Problem}" Style="{StaticResource ErrorText}"
+                                   Visibility="{Binding Selected.Problem, Converter={StaticResource Vis}}" />
+
+                        <Grid Margin="0,12,0,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition />
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+                            <Grid.Resources>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="Margin" Value="0,2,12,2" />
+                                    <Setter Property="TextWrapping" Value="Wrap" />
+                                </Style>
+                            </Grid.Resources>
+                            <TextBlock Grid.Row="0" Text="Álbum" Foreground="{DynamicResource TextFillColorTertiaryBrush}" />
+                            <TextBlock Grid.Row="0" Grid.Column="1" Text="{Binding Selected.Album}" />
+                            <TextBlock Grid.Row="1" Text="Charter" Foreground="{DynamicResource TextFillColorTertiaryBrush}" />
+                            <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding Selected.Charter}" />
+                            <TextBlock Grid.Row="2" Text="Gênero" Foreground="{DynamicResource TextFillColorTertiaryBrush}" />
+                            <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding Selected.Genre}" />
+                            <TextBlock Grid.Row="3" Text="Ano" Foreground="{DynamicResource TextFillColorTertiaryBrush}" />
+                            <TextBlock Grid.Row="3" Grid.Column="1" Text="{Binding Selected.Year}" />
+                            <TextBlock Grid.Row="4" Text="Duração" Foreground="{DynamicResource TextFillColorTertiaryBrush}" />
+                            <TextBlock Grid.Row="4" Grid.Column="1" Text="{Binding Selected.Length}" />
+                            <TextBlock Grid.Row="5" Text="Formato" Foreground="{DynamicResource TextFillColorTertiaryBrush}" />
+                            <TextBlock Grid.Row="5" Grid.Column="1">
+                                <Run Text="{Binding Selected.Format, Mode=OneWay}" /> <Run Text="·" /> <Run Text="{Binding Selected.Size, Mode=OneWay}" />
+                            </TextBlock>
+                            <TextBlock Grid.Row="6" Text="Origem" Foreground="{DynamicResource TextFillColorTertiaryBrush}" />
+                            <TextBlock Grid.Row="6" Grid.Column="1" Text="{Binding Selected.Origin}" />
+                            <TextBlock Grid.Row="7" Text="Instalada" Foreground="{DynamicResource TextFillColorTertiaryBrush}" />
+                            <TextBlock Grid.Row="7" Grid.Column="1" Text="{Binding Selected.Installed}" />
+                            <TextBlock Grid.Row="8" Text="Sala" Foreground="{DynamicResource TextFillColorTertiaryBrush}" />
+                            <TextBlock Grid.Row="8" Grid.Column="1" Text="{Binding Selected.SharingLabel}" />
+                        </Grid>
+
+                        <TextBlock Text="{Binding Selected.Path}" Style="{StaticResource Tertiary}" Margin="0,10,0,0" />
+
+                        <ItemsControl ItemsSource="{Binding Selected.PackSongs}" Margin="0,10,0,0"
+                                      Visibility="{Binding Selected.PackSongs, Converter={StaticResource Vis}}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <TextBlock Text="{Binding}" Style="{StaticResource Secondary}" Margin="0,1" />
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+
+                        <StackPanel Margin="0,16,0,0">
+                            <Button Content="Abrir pasta" Command="{Binding OpenFolderCommand}" HorizontalAlignment="Stretch" Margin="0,0,0,6" />
+                            <Button Content="Abrir página de origem" Command="{Binding OpenOriginCommand}" HorizontalAlignment="Stretch" Margin="0,0,0,6"
+                                    Visibility="{Binding Selected.HasOriginUrl, Converter={StaticResource Vis}}" />
+                            <Button Content="Compartilhar com a sala" Command="{Binding ToggleShareCommand}" HorizontalAlignment="Stretch" Margin="0,0,0,6"
+                                    Visibility="{Binding Selected.IsShared, Converter={StaticResource Vis}, ConverterParameter=invert}" />
+                            <Button Content="Parar de compartilhar" Command="{Binding ToggleShareCommand}" HorizontalAlignment="Stretch" Margin="0,0,0,6"
+                                    Visibility="{Binding Selected.IsShared, Converter={StaticResource Vis}}" />
+                            <Button Content="Remover (vai para a Lixeira)" Command="{Binding RemoveCommand}" HorizontalAlignment="Stretch" />
+                        </StackPanel>
+                    </StackPanel>
+                </ScrollViewer>
+            </Border>
+        </Grid>
+    </DockPanel>
+</UserControl>

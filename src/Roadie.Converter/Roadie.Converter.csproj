@@ -1,0 +1,21 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\third_party\YARG.Core\YARG.Core\YARG.Core.csproj" />
+    <ProjectReference Include="..\Roadie.Core\Roadie.Core.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Decodifica o OGG Vorbis multicanal de dentro do .mogg. -->
+    <PackageReference Include="NVorbis" Version="0.10.5" />
+    <!-- Codifica os stems em Opus (porte em C# do libopus de referência, com resampler Speex). -->
+    <PackageReference Include="Concentus" Version="2.2.3" />
+  </ItemGroup>
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+</Project>
