@@ -1,4 +1,4 @@
-﻿"""Monta o Manual do Roadie (HTML A4) a partir das fotos das telas.
+"""Monta o Manual do Roadie (HTML A4) a partir das fotos das telas.
 
 Uso: python -I build_manual.py <pasta-das-fotos> <pasta-saida>
 Gera <pasta-saida>/index.html e <pasta-saida>/img/*.png; o PDF sai do Edge (print-to-pdf).
@@ -181,7 +181,7 @@ quando estiver pronta. E, se quiser, compara a sua coleção com a dos amigos e 
   <div class="card">
     <h2>{ico("E8A5")} Neste manual</h2>
     <ul class="toc">
-      <li><span>1. Abrindo o Roadie</span><b>3</b></li>
+      <li><span>1. Instalando o Roadie</span><b>3</b></li>
       <li><span>2. Primeira vez: o assistente</span><b>4</b></li>
       <li><span>3. Tela Início</span><b>6</b></li>
       <li><span>4. Baixar músicas na Loja</span><b>7</b></li>
@@ -198,19 +198,20 @@ quando estiver pronta. E, se quiser, compara a sua coleção com a dos amigos e 
 {box("tip", "Dica para ler este manual", "Os <span class='co inline'>1</span> círculos coloridos nas imagens mostram onde clicar. A explicação de cada número fica logo abaixo da imagem.")}
 """, "c1"))
 
-pages.append(page(3, "Capítulo 1", "Abrindo o Roadie", "E768", f"""
-<p class="lead">O Roadie não precisa de instalação: é uma pasta com o programa dentro.</p>
+pages.append(page(3, "Capítulo 1", "Instalando o Roadie", "E896", f"""
+<p class="lead">O Roadie vem num instalador: um arquivo chamado <b>Roadie-Setup</b> (por exemplo, <b>Roadie-Setup-0.1.0.exe</b>). Não precisa de senha de administrador.</p>
 {steps([
-    "Se o Roadie veio num arquivo <b>.zip</b>, clique nele com o botão direito e escolha <b>Extrair tudo</b>. Guarde a pasta <b>Roadie</b> num lugar fixo, como <b>Documentos</b>.",
-    "Abra a pasta <b>Roadie</b> e dê dois cliques em <b>Roadie.exe</b>.",
-    "Na primeira vez, um assistente vai fazer 5 perguntas rápidas (próximo capítulo).",
+    "Dê dois cliques no <b>Roadie-Setup</b>. Se aparecer uma tela azul do Windows, veja o quadro abaixo.",
+    "Clique em <b>Avançar</b> até aparecer o botão <b>Instalar</b>. Deixe marcado <b>Criar um atalho na área de trabalho</b>.",
+    "Clique em <b>Instalar</b> e espere a barra encher. Leva menos de um minuto.",
+    "No final, deixe marcado <b>Abrir o Roadie agora</b> e clique em <b>Concluir</b>. Na primeira vez, um assistente faz 5 perguntas rápidas (próximo capítulo).",
 ])}
 <div class="smart">
   <div class="smart-txt">
     <h2>{ico("EA18")} Apareceu uma tela azul do Windows?</h2>
     <p>Na primeira vez, o Windows pode mostrar <b>“O Windows protegeu o computador”</b>. Isso acontece com programas novos que
     ainda não têm assinatura digital, como o Roadie.</p>
-    <p>Se você recebeu o Roadie de alguém de confiança, clique em <b>Mais informações</b> e depois em <b>Executar assim mesmo</b>.
+    <p>Se você recebeu o instalador de alguém de confiança, clique em <b>Mais informações</b> e depois em <b>Executar assim mesmo</b>.
     Ele só pergunta isso uma vez.</p>
   </div>
   <div class="smart-ill" aria-hidden="true">
@@ -225,22 +226,20 @@ pages.append(page(3, "Capítulo 1", "Abrindo o Roadie", "E768", f"""
 </div>
 <div class="two">
   <div class="card">
-    <h2>{ico("E8B7")} Dentro da pasta Roadie</h2>
-    <div class="tree">
-      <div>{ico("E8B7")} <b>Roadie</b></div>
-      <div class="t1">{ico("E768", "run")} <b>Roadie.exe</b> <span class="muted">— é este que você abre</span></div>
-      <div class="t1">{ico("E713", "gray")} Roadie.ConverterHost.exe <span class="muted">— o conversor</span></div>
-      <div class="t1">{ico("E8A5", "gray")} …e muitos outros arquivos <span class="muted">— deixe todos aí</span></div>
-    </div>
+    <h2>{ico("E768")} Depois de instalado</h2>
+    <ul class="check">
+      <li>Abra pelo atalho <b>Roadie</b> na Área de Trabalho ou no <b>menu Iniciar</b>.</li>
+      <li>No menu Iniciar também fica este <b>Manual do Roadie</b>.</li>
+      <li>A Loja precisa do <b>Microsoft Edge WebView2</b>. Se ele faltar, o instalador avisa e abre a página para baixar.</li>
+    </ul>
   </div>
   <div class="stack">
-    {box("warn", "Não separe os arquivos", "O Roadie precisa de tudo o que está na pasta. Não mova o <b>Roadie.exe</b> sozinho para outro lugar: para abrir pela Área de Trabalho, crie um atalho.")}
-    {box("tip", "Atalho na Área de Trabalho", "Clique com o botão direito em <b>Roadie.exe</b> → <b>Mostrar mais opções</b> → <b>Enviar para</b> → <b>Área de trabalho (criar atalho)</b>.")}
+    {box("ok", "Chegou uma versão nova?", "É só abrir o instalador novo e instalar por cima. Suas músicas, a biblioteca e as configurações continuam lá.")}
+    {box("tip", "Quer desinstalar?", "Em <b>Configurações do Windows → Aplicativos</b>, procure <b>Roadie</b> e clique em <b>Desinstalar</b>. As suas músicas não são apagadas.")}
   </div>
 </div>
 {box("info", "Abriu e apareceu “O Roadie já está aberto”?", "Ele já estava rodando. Procure o ícone do Roadie na barra de tarefas, embaixo da tela.")}
 """, "c2"))
-
 wiz = {i: img(f"wiz-{i}")[0] for i in range(1, 6)}
 
 
